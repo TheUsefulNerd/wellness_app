@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Activity History - Bilge Wellness Tracker{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i data-feather="clock" class="me-2"></i>
+                Activity History
+            </h1>
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('routes.history', days=7) }}" 
+                   class="btn btn-outline-primary {{ 'active' if days == 7 else '' }}">
+                    7 Days
+                </a>
+                <a href="{{ url_for('routes.history', days=14) }}" 
+                   class="btn btn-outline-primary {{ 'active' if days == 14 else '' }}">
+                    14 Days
+                </a>
+                <a href="{{ url_for('routes.history', days=30) }}" 
+                   class="btn btn-outline-primary {{ 'active' if days == 30 else '' }}">
+                    30 Days
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Summaries -->
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="bar-chart" class="me-2"></i>
+                    Daily Summaries
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if summaries %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Total Screen Time</th>
+                                    <th>Work Time</th>
+                                    <th>Gaming Time</th>
+                                    <th>Wellness Score</th>
+                                    <th>AI Insights</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for summary in summaries %}
+                                    <tr>
+                                        <td>{{ summary.date.strftime('%Y-%m-%d') }}</td>
+                                        <td>{{ "%.1f"|format(summary.total_screen_time / 3600) }}h</td>
+                                        <td>{{ "%.1f"|format(summary.work_time / 3600) }}h</td>
+                                        <td>{{ "%.1f"|format(summary.gaming_time / 3600) }}h</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if summary.wellness_score >= 80 else 'warning' if summary.wellness_score >= 60 else 'danger' }}">
+                                                {{ "%.0f"|format(summary.wellness_score) }}/100
+                                            </span>
+                                        </td>
+                                        <td class="text-muted small">
+                                            {{ summary.ai_insights[:50] + ('...' if summary.ai_insights and summary.ai_insights|length > 50 else '') if summary.ai_insights else 'No insights' }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No daily summaries available for the selected period.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Sessions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="activity" class="me-2"></i>
+                    Recent Activity Sessions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Application</th>
+                                    <th>Window Title</th>
+                                    <th>Category</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in sessions %}
+                                    <tr>
+                                        <td>{{ session.start_time.strftime('%m/%d') }}</td>
+                                        <td>{{ session.start_time.strftime('%H:%M') }}</td>
+                                        <td>{{ session.application_name }}</td>
+                                        <td class="text-muted small">
+                                            {{ session.window_title[:30] + ('...' if session.window_title and session.window_title|length > 30 else '') if session.window_title else '-' }}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'primary' if session.category == 'Work' else 
+                                                                   'danger' if session.category == 'Gaming' else
+                                                                   'success' if session.category == 'Browsing' else
+                                                                   'warning' if session.category == 'Communication' else
+                                                                   'secondary' }}">
+                                                {{ session.category or 'Other' }}
+                                            </span>
+                                        </td>
+                                        <td>{{ "%.0f"|format((session.duration_seconds or 0) / 60) }}m</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No activity sessions recorded for the selected period.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

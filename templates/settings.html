@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Bilge Wellness Tracker{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="settings" class="me-2"></i>
+                    Settings
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('routes.update_settings') }}">
+                    
+                    <!-- Daily Goal -->
+                    <div class="mb-3">
+                        <label for="daily_goal" class="form-label">Daily Screen Time Goal (hours)</label>
+                        <input type="number" step="0.5" min="0" class="form-control" id="daily_goal" 
+                               name="daily_goal" value="{{ settings.daily_goal }}">
+                    </div>
+
+                    <!-- Work Category Keywords -->
+                    <div class="mb-3">
+                        <label for="work_keywords" class="form-label">Work Category Keywords</label>
+                        <input type="text" class="form-control" id="work_keywords" 
+                               name="work_keywords" value="{{ settings.work_keywords|join(', ') }}">
+                        <div class="form-text">Comma-separated keywords to identify work applications/titles.</div>
+                    </div>
+
+                    <!-- Gaming Category Keywords -->
+                    <div class="mb-3">
+                        <label for="gaming_keywords" class="form-label">Gaming Category Keywords</label>
+                        <input type="text" class="form-control" id="gaming_keywords" 
+                               name="gaming_keywords" value="{{ settings.gaming_keywords|join(', ') }}">
+                        <div class="form-text">Comma-separated keywords to identify gaming apps/titles.</div>
+                    </div>
+
+                    <!-- Wellness Reminders -->
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="enable_reminders" 
+                               name="enable_reminders" {% if settings.enable_reminders %}checked{% endif %}>
+                        <label class="form-check-label" for="enable_reminders">Enable Wellness Reminders</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

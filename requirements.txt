@@ -1,0 +1,29 @@
+# Core Flask dependencies
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Werkzeug==2.3.7
+
+# Database
+SQLAlchemy==2.0.21
+
+# System monitoring
+psutil==5.9.6
+
+# Desktop notifications
+plyer==2.1.0
+
+# Environment variables
+python-dotenv==1.0.0
+
+# AI model (optional - can be disabled if memory is limited)
+llama-cpp-python==0.2.11
+
+# Platform-specific dependencies (Windows)
+pywin32==306; sys_platform == "win32"
+
+# Platform-specific dependencies (macOS)
+pyobjc-framework-Cocoa==9.2; sys_platform == "darwin"
+
+# Development dependencies (optional)
+pytest==7.4.2
+pytest-flask==1.2.0

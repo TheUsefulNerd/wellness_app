@@ -1,0 +1,8 @@
+.env
+# Ignore everything inside models/
+llama_model/*
+
+# But keep the folder itself
+!llama_model_/.gitkeep
+
+venv

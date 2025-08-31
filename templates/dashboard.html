@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Bilge Wellness Tracker{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Today's Overview -->
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i data-feather="activity" class="me-2"></i>
+                Wellness Dashboard
+            </h1>
+            <div class="d-flex align-items-center">
+                <span class="badge bg-{{ 'success' if ollama_status == 'Available' else 'warning' }} me-2">
+                    AI: {{ ollama_status }}
+                </span>
+                <button class="btn btn-outline-primary btn-sm" onclick="testNotification()">
+                    <i data-feather="bell" class="me-1"></i>
+                    Test Notification
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Today's Stats Cards -->
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted">Screen Time Today</h6>
+                        <h3 class="mb-0">{{ "%.1f"|format((today_summary.total_screen_time or 0) / 3600) }}h</h3>
+                    </div>
+                    <i data-feather="monitor" class="text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted">Work Time</h6>
+                        <h3 class="mb-0">{{ "%.1f"|format((today_summary.work_time or 0) / 3600) }}h</h3>
+                    </div>
+                    <i data-feather="briefcase" class="text-info"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted">Wellness Score</h6>
+                        <h3 class="mb-0">{{ "%.0f"|format(today_summary.wellness_score or 75) }}/100</h3>
+                    </div>
+                    <i data-feather="heart" class="text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted">Gaming Time</h6>
+                        <h3 class="mb-0">{{ "%.1f"|format((today_summary.gaming_time or 0) / 3600) }}h</h3>
+                    </div>
+                    <i data-feather="play" class="text-danger"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Activity Breakdown Chart -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="pie-chart" class="me-2"></i>
+                    Today's Activity Breakdown
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Insights -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="cpu" class="me-2"></i>
+                    AI Wellness Insights
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if today_summary and today_summary.ai_insights %}
+                    <p class="lead">{{ today_summary.ai_insights }}</p>
+                {% else %}
+                    <p class="text-muted">AI insights will appear here based on your usage patterns. Make sure Ollama is running for personalized insights.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Weekly Trend Chart -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="trending-up" class="me-2"></i>
+                    Weekly Screen Time Trend
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="weeklyChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Notifications -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="bell" class="me-2"></i>
+                    Recent Notifications
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_notifications %}
+                    <div class="list-group list-group-flush">
+                        {% for notification in recent_notifications %}
+                            <div class="list-group-item px-0 py-2 border-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <small class="text-muted">{{ notification.sent_at[:16] }}</small>
+                                        <p class="mb-0 small">{{ notification.message }}</p>
+                                    </div>
+                                    {% if not notification.acknowledged %}
+                                        <button class="btn btn-sm btn-outline-success ms-2" 
+                                                onclick="acknowledgeNotification({{ notification.id }})">
+                                            <i data-feather="check" style="width: 12px; height: 12px;"></i>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small">No recent notifications</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Sessions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="activity" class="me-2"></i>
+                    Recent Activity Sessions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Application</th>
+                                    <th>Category</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in recent_sessions %}
+                                    <tr>
+                                        <td>{{ session.start_time.strftime('%H:%M') }}</td>
+                                        <td>{{ session.application_name }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'primary' if session.category == 'Work' else 
+                                                                   'danger' if session.category == 'Gaming' else
+                                                                   'success' if session.category == 'Browsing' else
+                                                                   'warning' if session.category == 'Communication' else
+                                                                   'secondary' }}">
+                                                {{ session.category or 'Other' }}
+                                            </span>
+                                        </td>
+                                        <td>{{ "%.0f"|format((session.duration_seconds or 0) / 60) }}m</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No activity sessions recorded yet today.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    // Initialize charts when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCategoryChart();
+        loadWeeklyChart();
+    });
+    
+    function testNotification() {
+        fetch('/api/test-notification', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showAlert('Test notification sent! Check your system notifications.', 'success');
+            } else {
+                showAlert('Failed to send test notification: ' + data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            showAlert('Error sending test notification', 'danger');
+        });
+    }
+    
+    function acknowledgeNotification(notificationId) {
+        fetch(`/api/acknowledge-notification/${notificationId}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload(); // Refresh to update UI
+            }
+        })
+        .catch(error => {
+            console.error('Error acknowledging notification:', error);
+        });
+    }
+    
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        const container = document.querySelector('.container');
+        container.insertBefore(alertDiv, container.firstChild);
+        
+        // Auto-dismiss after 5 seconds
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    }
+</script>
+{% endblock %}
